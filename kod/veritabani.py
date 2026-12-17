@@ -11,8 +11,6 @@
 #     hatalarında try/except + rollback ile güvenli hata yönetimi.
 # =============================================================================
 
-from __future__ import annotations
-
 import os
 from pathlib import Path
 from typing import List, Optional, Set
@@ -70,6 +68,7 @@ class VeriTabani:
                 user=self._user,
                 password=self._password,
             )
+            self._baglanti.autocommit = True
         except psycopg2.OperationalError as exc:
             raise ConnectionError(
                 f"PostgreSQL veritabanına bağlanılamadı ({self.baglanti_bilgisi}). "
@@ -96,7 +95,11 @@ class VeriTabani:
 
     def _hata_isle(self, exc: Exception, islem: str) -> None:
         """Hata durumunda rollback yapar ve Türkçe hata mesajı fırlatır."""
-        if self._baglanti is not None and self._baglanti.closed == 0:
+        if (
+            self._baglanti is not None
+            and self._baglanti.closed == 0
+            and not self._baglanti.autocommit
+        ):
             self._baglanti.rollback()
 
         if isinstance(exc, pg_errors.UniqueViolation):

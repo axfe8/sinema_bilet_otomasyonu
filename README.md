@@ -6,11 +6,8 @@ Sinema salonlarındaki film, salon, seans ve bilet satış süreçlerini grafiks
 ## Grup Üyeleri ve Görev Dağılımı
 | Üye Adı Soyadı | Görev Dağılımı |
 |---|---|
-| [Üye 1] | Veritabanı tasarımı ve `VeriTabani` erişim katmanı |
-| [Üye 2] | OOP model sınıfları ve iş mantığı |
-| [Üye 3] | PyQt6 arayüz tasarımı, doğrulama ve test |
-
-*(Grup üyeleri ve görev dağılımı teslim öncesinde gerçek bilgilerle güncellenecektir.)*
+| Ege Baran ŞEN | Proje mimarisi ve klasör yapısı, PostgreSQL veritabanı şeması (`veritabani.sql`), OOP model sınıfları (`kod/modeller.py`), `VeriTabani` erişim katmanı (`kod/veritabani.py`) ve entegrasyon testleri |
+| Yunus Emre Yıldırım | PyQt6 arayüz tasarımı ve ekranlarının geliştirilmesi (`kod/main.py`, `kod/arayuz/*.py`), sekme senkronizasyonu, görsel koltuk seçimi ve arayüz hata yönetimi |
 
 ## Kullanılan Teknolojiler
 - **Programlama Dili:** Python 3
@@ -53,4 +50,5 @@ python main.py
 - https://github.com/axfe8/sinema_bilet_otomasyonu
 
 ## Yapay Zekâ Kullanım Beyanı
-- [Ders yönergesine uygun Yapay Zekâ Kullanım Beyanı teslim öncesinde doldurulacaktır.]
+
+
