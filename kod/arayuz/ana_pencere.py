@@ -21,3 +21,34 @@
 #   4. Durum çubuğunda (QStatusBar) veritabanı bağlantı durumunu ve son
 #      işlem bilgisini gösterir.
 # =============================================================================
+
+from PyQt6.QtWidgets import QLabel, QMainWindow, QTabWidget
+
+from veritabani import VeriTabani
+
+from arayuz.bilet_listesi_sekmesi import BiletListesiSekmesi
+from arayuz.bilet_satis_sekmesi import BiletSatisSekmesi
+from arayuz.film_sekmesi import FilmSekmesi
+from arayuz.salon_seans_sekmesi import SalonSeansSekmesi
+
+
+class AnaPencere(QMainWindow):
+    def __init__(self, vt: VeriTabani):
+        super().__init__()
+        self.setWindowTitle("Sinema Bilet Otomasyonu")
+        self.setMinimumSize(1100, 700)
+
+        self.sekmeler = QTabWidget()
+        for sinif, baslik in (
+            (FilmSekmesi, "Film Yönetimi"),
+            (SalonSeansSekmesi, "Salon ve Seans Yönetimi"),
+            (BiletSatisSekmesi, "Bilet Satış"),
+            (BiletListesiSekmesi, "Satılan Biletler"),
+        ):
+            self.sekmeler.addTab(sinif(vt), baslik)
+        self.sekmeler.currentChanged.connect(self._sekme_degisti)
+        self.setCentralWidget(self.sekmeler)
+        self.statusBar().addPermanentWidget(QLabel(f"Bağlı: {vt.baglanti_bilgisi}"))
+
+    def _sekme_degisti(self, sira):
+        self.sekmeler.widget(sira).verileri_yenile()
