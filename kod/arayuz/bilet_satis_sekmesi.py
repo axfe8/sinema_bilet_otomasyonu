@@ -79,6 +79,9 @@ class BiletSatisSekmesi(QWidget):
             etiket.setStyleSheet(f"color: {renk}; font-weight: bold;")
             aciklama.addWidget(etiket)
         aciklama.addStretch()
+        self.doluluk_etiket = QLabel("-")
+        self.doluluk_etiket.setStyleSheet("font-weight: bold;")
+        aciklama.addWidget(self.doluluk_etiket)
         salon.addLayout(aciklama)
 
         izgara_alani = QWidget()
@@ -140,10 +143,15 @@ class BiletSatisSekmesi(QWidget):
         self.koltuklar = {}
 
         seans = self.seans_combo.currentData()
+        self.doluluk_etiket.setText("-")
         if seans is None:
             self.secili_koltuk = None
         else:
             dolu = self.vt.dolu_koltuklari_getir(seans.seans_id)
+            toplam = seans.salon_kapasitesi
+            self.doluluk_etiket.setText(
+                f"Boş: {max(0, toplam - len(dolu))} | Dolu: {len(dolu)} | Toplam: {toplam}"
+            )
             if self.secili_koltuk in dolu:
                 self.secili_koltuk = None
             for i in range(seans.salon_kapasitesi):
@@ -163,6 +171,10 @@ class BiletSatisSekmesi(QWidget):
     def _koltuk_sec(self, koltuk_no):
         if self.secili_koltuk in self.koltuklar:
             _boya(self.koltuklar[self.secili_koltuk], BOS)
+        if koltuk_no == self.secili_koltuk:
+            self.secili_koltuk = None
+            self.koltuk_etiket.setText("-")
+            return
         self.secili_koltuk = koltuk_no
         _boya(self.koltuklar[koltuk_no], SECILI)
         self.koltuk_etiket.setText(koltuk_no)
