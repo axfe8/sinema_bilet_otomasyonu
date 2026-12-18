@@ -154,3 +154,6 @@ INSERT INTO biletler (seans_id, musteri_adi, koltuk_no, bilet_turu, fiyat) VALUE
 
 -- Bilet iptali (Silme):
 -- DELETE FROM biletler WHERE bilet_id = 1;
+
+-- Satış özeti (Toplam bilet sayısı ve toplam hasılat):
+-- SELECT COUNT(*), COALESCE(SUM(fiyat), 0) FROM biletler;

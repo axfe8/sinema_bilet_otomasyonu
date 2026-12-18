@@ -13,7 +13,7 @@
 
 import os
 from pathlib import Path
-from typing import List, Optional, Set
+from typing import Dict, List, Optional, Set, Union
 
 import psycopg2
 from psycopg2 import errors as pg_errors
@@ -540,3 +540,20 @@ class VeriTabani:
             conn.commit()
         except psycopg2.Error as exc:
             self._hata_isle(exc, "Bilet iptali")
+
+    def satis_ozeti_getir(self) -> Dict[str, Union[int, float]]:
+        """Toplam satılan bilet sayısını ve toplam hasılatı döndürür."""
+        conn = self._baglanti_hazirla()
+        try:
+            with conn.cursor() as imlec:
+                imlec.execute(
+                    "SELECT COUNT(*), COALESCE(SUM(fiyat), 0) FROM biletler;"
+                )
+                adet, toplam = imlec.fetchone()
+            return {
+                "toplam_bilet": int(adet),
+                "toplam_hasilat": round(float(toplam), 2),
+            }
+        except psycopg2.Error as exc:
+            self._hata_isle(exc, "Satış özeti sorgulama")
+            return {"toplam_bilet": 0, "toplam_hasilat": 0.0}
