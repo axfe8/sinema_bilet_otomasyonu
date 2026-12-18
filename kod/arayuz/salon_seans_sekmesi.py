@@ -74,7 +74,8 @@ class SalonSeansSekmesi(QWidget):
     def _salon_bolumu(self):
         kutu = QGroupBox("Salon Yönetimi")
         self.salon_ad = QLineEdit(maxLength=50)
-        self.kapasite = QSpinBox(minimum=1, maximum=500, value=30)
+        self.kapasite = QSpinBox(minimum=1, maximum=260, value=30)
+        self.kapasite.setToolTip("En fazla 260 koltuk (A1-Z10)")
         self.tip = QComboBox()
         self.tip.addItems(Salon.GECERLI_TIPLER)
         self.salon_tablo = tablo_olustur(["ID", "Salon Adı", "Kapasite", "Tip"])
