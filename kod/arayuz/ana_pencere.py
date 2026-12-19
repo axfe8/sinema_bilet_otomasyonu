@@ -22,6 +22,7 @@
 #      işlem bilgisini gösterir.
 # =============================================================================
 
+from PyQt6.QtGui import QKeySequence, QShortcut
 from PyQt6.QtWidgets import QLabel, QMainWindow, QTabWidget
 
 from veritabani import VeriTabani
@@ -49,6 +50,11 @@ class AnaPencere(QMainWindow):
         self.sekmeler.currentChanged.connect(self._sekme_degisti)
         self.setCentralWidget(self.sekmeler)
         self.statusBar().addPermanentWidget(QLabel(f"Bağlı: {vt.baglanti_bilgisi}"))
+        QShortcut(QKeySequence("F5"), self).activated.connect(self._f5_yenile)
 
     def _sekme_degisti(self, sira):
         self.sekmeler.widget(sira).verileri_yenile()
+
+    def _f5_yenile(self):
+        self.sekmeler.currentWidget().verileri_yenile()
+        self.statusBar().showMessage("Veriler yenilendi", 3000)

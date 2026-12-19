@@ -60,3 +60,28 @@ def tablo_doldur(tablo, satirlar, secili_satir=None):
 def secili_satir_no(tablo):
     satirlar = tablo.selectionModel().selectedRows()
     return satirlar[0].row() if satirlar else None
+
+
+def durum_bildir(widget, mesaj, sure_ms=4000):
+    """Ana pencerenin durum çubuğunda kısa bir bilgi mesajı gösterir."""
+    pencere = widget.window()
+    if hasattr(pencere, "statusBar"):
+        pencere.statusBar().showMessage(mesaj, sure_ms)
+
+
+BUTON_RENKLERI = {
+    "ekle": "#2e7d32",
+    "guncelle": "#1565c0",
+    "sil": "#c62828",
+    "temizle": "#546e7a",
+}
+
+
+def buton_stille(buton, tur):
+    """Butona işlem türüne göre sade, beyaz yazılı bir renk uygular."""
+    renk = BUTON_RENKLERI[tur]
+    buton.setStyleSheet(
+        f"QPushButton {{ background-color: {renk}; color: white; "
+        f"font-weight: bold; padding: 6px 14px; border-radius: 3px; }}"
+        f"QPushButton:hover {{ background-color: {renk}; border: 1px solid white; }}"
+    )

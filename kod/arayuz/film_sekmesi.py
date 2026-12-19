@@ -24,14 +24,16 @@
 # =============================================================================
 
 from PyQt6.QtWidgets import (
-    QComboBox, QFormLayout, QGroupBox, QHBoxLayout, QLineEdit, QPushButton,
+    QComboBox, QHeaderView, QFormLayout, QGroupBox, QHBoxLayout, QLineEdit, QPushButton,
     QSpinBox, QTextEdit, QVBoxLayout, QWidget,
 )
 
 from modeller import Film
 from veritabani import VeriTabani
 
-from arayuz.ortak import hata_yakala, onay_al, secili_satir_no, tablo_doldur, tablo_olustur
+from arayuz.ortak import (
+    buton_stille, durum_bildir, hata_yakala, onay_al, secili_satir_no, tablo_doldur, tablo_olustur,
+)
 
 YAS_SINIRLARI = ("Genel İzleyici", "7+", "10+", "13+", "16+", "18+")
 
@@ -53,6 +55,11 @@ class FilmSekmesi(QWidget):
             ["ID", "Film Adı", "Tür", "Süre (dk)", "Yönetmen", "Yaş Sınırı", "Açıklama"]
         )
         self.tablo.itemSelectionChanged.connect(self._satir_secildi)
+        baslik = self.tablo.horizontalHeader()
+        for sutun in (0, 3):
+            baslik.setSectionResizeMode(sutun, QHeaderView.ResizeMode.ResizeToContents)
+        for sutun in (1, 6):
+            baslik.setSectionResizeMode(sutun, QHeaderView.ResizeMode.Stretch)
 
         self.ad = QLineEdit(maxLength=150)
         self.tur = QLineEdit(maxLength=80)
@@ -72,11 +79,12 @@ class FilmSekmesi(QWidget):
             form.addRow(etiket, alan)
 
         butonlar = QHBoxLayout()
-        for metin, slot in (
-            ("Ekle", self._ekle), ("Güncelle", self._guncelle),
-            ("Sil", self._sil), ("Temizle", self._temizle),
+        for metin, slot, tur in (
+            ("Ekle", self._ekle, "ekle"), ("Güncelle", self._guncelle, "guncelle"),
+            ("Sil", self._sil, "sil"), ("Temizle", self._temizle, "temizle"),
         ):
             buton = QPushButton(metin)
+            buton_stille(buton, tur)
             buton.clicked.connect(slot)
             butonlar.addWidget(buton)
         form.addRow(butonlar)
@@ -131,15 +139,18 @@ class FilmSekmesi(QWidget):
 
     def _ekle(self):
         with hata_yakala(self):
-            self.vt.film_ekle(self._formdan_film())
+            film = self._formdan_film()
+            self.vt.film_ekle(film)
             self._temizle()
             self.verileri_yenile()
+            durum_bildir(self, f"Film eklendi: {film.ad}")
 
     def _guncelle(self):
         with hata_yakala(self):
             self._secim_kontrol()
             self.vt.film_guncelle(self._formdan_film(self.secili_id))
             self.verileri_yenile()
+            durum_bildir(self, "Film güncellendi")
 
     def _sil(self):
         with hata_yakala(self):
@@ -148,6 +159,7 @@ class FilmSekmesi(QWidget):
                 self.vt.film_sil(self.secili_id)
                 self._temizle()
                 self.verileri_yenile()
+                durum_bildir(self, "Film silindi")
 
     def _temizle(self):
         self.secili_id = None
