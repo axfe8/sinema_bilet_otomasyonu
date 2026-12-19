@@ -24,7 +24,7 @@
 # =============================================================================
 
 from PyQt6.QtWidgets import (
-    QComboBox, QFormLayout, QGroupBox, QHBoxLayout, QLineEdit, QPushButton,
+    QComboBox, QFormLayout, QGroupBox, QHBoxLayout, QLabel, QLineEdit, QPushButton,
     QVBoxLayout, QWidget,
 )
 
@@ -50,12 +50,19 @@ class BiletListesiSekmesi(QWidget):
     def _arayuz_kur(self):
         self.arama = QLineEdit(placeholderText="Müşteri adı, film adı veya koltuk no ara...")
         self.arama.textChanged.connect(self.verileri_yenile)
+        temizle = QPushButton("Temizle")
+        temizle.clicked.connect(self.arama.clear)
+        arama_satiri = QHBoxLayout()
+        arama_satiri.addWidget(self.arama, 1)
+        arama_satiri.addWidget(temizle)
 
         self.tablo = tablo_olustur([
             "Bilet ID", "Film", "Salon", "Seans Tarihi", "Müşteri Adı",
             "Koltuk", "Bilet Türü", "Fiyat (TL)", "Satış Zamanı",
         ])
         self.tablo.itemSelectionChanged.connect(self._satir_secildi)
+        self.ozet_etiket = QLabel("-")
+        self.ozet_etiket.setStyleSheet("font-weight: bold;")
 
         kutu = QGroupBox("Düzenleme / İptal")
         form = QFormLayout(kutu)
@@ -74,8 +81,9 @@ class BiletListesiSekmesi(QWidget):
         form.addRow(butonlar)
 
         duzen = QVBoxLayout(self)
-        duzen.addWidget(self.arama)
+        duzen.addLayout(arama_satiri)
         duzen.addWidget(self.tablo, 1)
+        duzen.addWidget(self.ozet_etiket)
         duzen.addWidget(kutu)
 
     def verileri_yenile(self):
@@ -97,6 +105,11 @@ class BiletListesiSekmesi(QWidget):
                 self._temizle()
             else:
                 self.secili = self.biletler[sira]
+            ozet = self.vt.satis_ozeti_getir()
+            self.ozet_etiket.setText(
+                f"Toplam Satılan Bilet: {ozet['toplam_bilet']}  |  "
+                f"Toplam Hasılat: {ozet['toplam_hasilat']:.2f} TL"
+            )
 
     def _satir_secildi(self):
         satir = secili_satir_no(self.tablo)
