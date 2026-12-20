@@ -112,7 +112,7 @@ class VeriTabani:
                 raise ValueError("Bu isimde bir salon zaten kayıtlı.") from exc
             raise ValueError(f"{islem} sırasında benzersizlik (UNIQUE) kısıtı ihlal edildi.") from exc
 
-        if isinstance(exc, pg_errors.ForeignKeyViolation):
+        if isinstance(exc, (pg_errors.ForeignKeyViolation, pg_errors.RestrictViolation)):
             raise ValueError(
                 f"{islem} yapılamadı: Bu kayıt başka tablolar tarafından kullanılıyor "
                 "(ör. aktif seansı olan film/salon veya satılmış bileti olan seans silinemez)."
